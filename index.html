@@ -3,8 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Popoyo Living: local business directory</title>
-<meta name="description" content="Find local businesses and services in Popoyo, Nicaragua: restaurants, surf, rentals, trades and more.">
+<title>Popoyo, Nicaragua Business Directory | Popoyo Living</title>
+<meta name="description" content="Find local businesses and services in Popoyo and Playa Guasacate, Tola, Nicaragua. Explore the directory by business name, category or area.">
+<link rel="canonical" href="https://popoyoliving.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Popoyo Living">
+<meta property="og:title" content="Popoyo, Nicaragua Business Directory | Popoyo Living">
+<meta property="og:description" content="Find local businesses and services in Popoyo and Playa Guasacate, Tola, Nicaragua. Explore the directory by business name, category or area.">
+<meta property="og:url" content="https://popoyoliving.com/">
+<meta property="og:image" content="https://popoyoliving.com/logo.png">
+<meta property="og:image:alt" content="Popoyo Living logo">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Popoyo, Nicaragua Business Directory | Popoyo Living">
+<meta name="twitter:description" content="Find local businesses and services in Popoyo and Playa Guasacate, Tola, Nicaragua. Explore the directory by business name, category or area.">
+<meta name="twitter:image" content="https://popoyoliving.com/logo.png">
+<meta name="twitter:image:alt" content="Popoyo Living logo">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://popoyoliving.com/#website",
+      "url": "https://popoyoliving.com/",
+      "name": "Popoyo Living",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://popoyoliving.com/#directory",
+      "url": "https://popoyoliving.com/",
+      "name": "Popoyo, Nicaragua Business Directory | Popoyo Living",
+      "description": "Find local businesses and services in Popoyo and Playa Guasacate, Tola, Nicaragua. Explore the directory by business name, category or area.",
+      "isPartOf": {
+        "@id": "https://popoyoliving.com/#website"
+      },
+      "inLanguage": "en",
+      "about": {
+        "@type": "Place",
+        "name": "Popoyo and Playa Guasacate, Tola, Nicaragua"
+      }
+    }
+  ]
+}
+</script>
 <style>
 
 :root {
@@ -60,7 +102,7 @@ header .site-logo {
   margin-left: 0;
 }
 
-eader p{margin:0 0 18px;max-width:52ch;opacity:.9}
+header p{margin:0 0 18px;max-width:52ch;opacity:.9}
 input[type=search]{width:100%;font:inherit;padding:14px 16px;border-radius:10px;border:2px solid transparent;background:#fff;color:#10262d}
 input[type=search]:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;padding:16px 0 4px}
@@ -68,7 +110,7 @@ input[type=search]:focus-visible,button:focus-visible,a:focus-visible{outline:3p
 .chip[aria-pressed=true]{background:var(--sea);color:var(--seafg);border-color:var(--sea);font-weight:600}
 main{padding:8px 16px 48px}
 .count{color:var(--mut);margin:8px 0 14px}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
 article{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--sea);border-radius:6px;padding:14px 16px}
 article h2{font-size:1.1rem;margin:0}
 .meta{color:var(--mut);font-size:.88rem;margin:2px 0 8px}
@@ -89,7 +131,7 @@ footer a{color:var(--sea)}
 <h1>
   <img src="logo.png" alt="Popoyo Living" class="site-logo">
 </h1>
-<p>Local businesses and services around Popoyo and Playa Guasacate, all in one place.</p>
+<p>Find local businesses and services in Popoyo and Playa Guasacate, Tola, Nicaragua. Search by name, service or area.</p>
 <label for="q" style="position:absolute;left:-9999px">Search the directory</label>
 <input type="search" id="q" placeholder="Search by name, service or area">
 </div></header>
@@ -99,21 +141,17 @@ footer a{color:var(--sea)}
 <div id="err" class="note" hidden></div>
 <p class="count" id="count" aria-live="polite"></p>
 <div class="grid" id="grid"></div>
+<noscript><p>Enable JavaScript to search and view the business directory.</p></noscript>
 </div></main>
 <footer><div class="in">
-Own a business in Popoyo? <a id="join" href="#">Ask to be listed</a>. Listings are added with the owner’s permission; tell us if anything needs correcting.
+Own a business in Popoyo? <a id="join" href="mailto:popoyoliving@gmail.com?subject=Popoyo%20directory%20listing">Ask to be listed</a>. Listings are added with the owner’s permission; tell us if anything needs correcting.
 </div></footer>
 <script>
 /* ===== Settings: edit these two lines ===== */
-const SHEET_CSV_URL = "";           // Google Sheet > File > Share > Publish to web > CSV link
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1TYwpvUzOF4DXawWbGthF7fS-Mo9gJWuTwb2wsZ6TVJ8/export?format=csv&gid=0";           // Google Sheet > File > Share > Publish to web > CSV link
 const CONTACT_LINK  = "mailto:popoyoliving@gmail.com?subject=Popoyo%20directory%20listing"; // or https://wa.me/505XXXXXXXX
 /* ========================================== */
 
-const SAMPLE = [
- {name:"Example Surf School",category:"Surf",phone:"+505 8888 0000 (WhatsApp)",area:"Popoyo",notes:"Example entry. Lessons and board rental."},
- {name:"Example Plumber",category:"Trades",phone:"8888 0001",area:"Guasacate",notes:"Example entry. Repairs and installs."},
- {name:"Example Taqueria",category:"Food",phone:"8888 0002",area:"Popoyo",notes:"Example entry. Lunch and dinner."}
-];
 let data=[],cat="All";
 const $=id=>document.getElementById(id);
 $("join").href=CONTACT_LINK;
@@ -132,8 +170,9 @@ function parseCSV(t){
   return rows;
 }
 function toObjs(rows){
+  if(!rows.length)return [];
   const h=rows[0].map(x=>x.trim().toLowerCase());
-  return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=(r[i]||"").trim());return o}).filter(o=>o.name);
+  return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=(r[i]||"").trim());o.name=o.name||o["business name"];o.notes=o.notes||o.description;return o}).filter(o=>o.name);
 }
 function digits(s){return (s||"").replace(/\D/g,"")}
 function waNumber(p){let d=digits(p);if(d.length===8)d="505"+d;return d}
@@ -144,7 +183,7 @@ function chips(){
   cats.forEach(c=>{
     const b=document.createElement("button");b.className="chip";b.textContent=c;
     b.setAttribute("aria-pressed",String(c===cat));
-    b.onclick=()=>{cat=c;chips();render()};
+    b.onclick=()=>{cat=c;box.querySelectorAll("button").forEach(btn=>btn.setAttribute("aria-pressed",String(btn===b)));render()};
     box.appendChild(b);
   });
 }
@@ -161,25 +200,26 @@ function render(){
     if(d.notes){const p=document.createElement("p");p.textContent=d.notes;a.appendChild(p)}
     const act=document.createElement("div");act.className="act";
     const dg=digits(d.phone);
-    if(dg.length>=7){
-      if(/whatsapp/i.test(d.phone)){
-        const w=document.createElement("a");w.className="wa";w.href="https://wa.me/"+waNumber(d.phone);w.textContent="WhatsApp";w.rel="noopener";act.appendChild(w);
-      }
+    if(digits(d.whatsapp).length>=8 || (dg.length>=8 && /whatsapp/i.test(d.phone))){
+        const w=document.createElement("a");w.className="wa";w.href="https://wa.me/"+waNumber(digits(d.whatsapp).length>=8?d.whatsapp:d.phone);w.textContent="WhatsApp";w.setAttribute("aria-label","WhatsApp "+d.name);w.rel="noopener";act.appendChild(w);
+    }
+    if(dg.length>=8){
       const t=document.createElement("a");t.href="tel:+"+(dg.length===8?"505"+dg:dg);t.textContent="Call "+d.phone.replace(/\s*\(.*\)/,"");act.appendChild(t);
     }
+    if(d.website){try{const u=new URL(/^https?:\/\//i.test(d.website)?d.website:"https://"+d.website);if(["http:","https:"].includes(u.protocol)){const w=document.createElement("a");w.href=u.href;w.textContent="Website";w.setAttribute("aria-label","Website for "+d.name);act.appendChild(w)}}catch(e){}}
     if(act.children.length)a.appendChild(act);
     g.appendChild(a);
   });
 }
 async function init(){
-  if(!SHEET_CSV_URL){data=SAMPLE;$("sample").hidden=false}
+  if(!SHEET_CSV_URL){data=[];$("err").hidden=false;$("err").textContent="The directory is being populated. Please check back for local business listings."}
   else{
     try{
       const r=await fetch(SHEET_CSV_URL);
-      if(!r.ok)throw new Error(r.status);
+      if(!r.ok || /text\/html/i.test(r.headers.get("content-type")||""))throw new Error("CSV unavailable");
       data=toObjs(parseCSV(await r.text()));
     }catch(e){
-      data=[];$("err").hidden=false;$("err").textContent="The directory couldn’t load. Check that the sheet is published to the web as CSV, then refresh.";
+      data=[];$("err").hidden=false;$("err").textContent="The directory couldn’t load. Please refresh or try again later.";
     }
   }
   chips();render();
