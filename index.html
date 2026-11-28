@@ -201,12 +201,31 @@ function render(){
     const act=document.createElement("div");act.className="act";
     const dg=digits(d.phone);
     if(digits(d.whatsapp).length>=8 || (dg.length>=8 && /whatsapp/i.test(d.phone))){
-        const w=document.createElement("a");w.className="wa";w.href="https://wa.me/"+waNumber(digits(d.whatsapp).length>=8?d.whatsapp:d.phone);w.textContent="WhatsApp";w.setAttribute("aria-label","WhatsApp "+d.name);w.rel="noopener";act.appendChild(w);
-    }
+        const w=document.createElement("a");
+w.className="wa";
+w.href="https://wa.me/"+waNumber(digits(d.whatsapp).length>=8?d.whatsapp:d.phone);
+w.target="_blank";
+w.rel="noopener noreferrer";
+w.textContent="WhatsApp ↗";
+w.setAttribute("aria-label","WhatsApp "+d.name+" (opens in a new tab or app)");
+act.appendChild(w);
     if(dg.length>=8){
       const t=document.createElement("a");t.href="tel:+"+(dg.length===8?"505"+dg:dg);t.textContent="Call "+d.phone.replace(/\s*\(.*\)/,"");act.appendChild(t);
     }
-    if(d.website){try{const u=new URL(/^https?:\/\//i.test(d.website)?d.website:"https://"+d.website);if(["http:","https:"].includes(u.protocol)){const w=document.createElement("a");w.href=u.href;w.textContent="Website";w.setAttribute("aria-label","Website for "+d.name);act.appendChild(w)}}catch(e){}}
+   if(d.website){
+  try{
+    const u=new URL(/^https?:\/\//i.test(d.website)?d.website:"https://"+d.website);
+    if(["http:","https:"].includes(u.protocol)){
+      const w=document.createElement("a");
+      w.href=u.href;
+      w.target="_blank";
+      w.rel="noopener noreferrer";
+      w.textContent="Website ↗";
+      w.setAttribute("aria-label","Website for "+d.name+" (opens in a new tab)");
+      act.appendChild(w);
+    }
+  }catch(e){}
+}
     if(act.children.length)a.appendChild(act);
     g.appendChild(a);
   });
