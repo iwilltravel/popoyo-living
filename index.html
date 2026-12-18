@@ -125,6 +125,8 @@ footer a{color:var(--sea)}
   display: none !important;
 }
 .site-nav{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.site-nav a{color:#163640;padding:8px 12px;border-radius:6px;font-weight:600}.site-nav a[aria-current=page]{background:#163640;color:white}
+
+.gallery{margin:12px 0;min-width:0}.gallery-frame{aspect-ratio:3/2;background:var(--chip);border-radius:6px;overflow:hidden;display:grid;place-items:center}.gallery-frame img{width:100%;height:100%;object-fit:contain;display:block}.gallery-frame [hidden]{display:none}.gallery-placeholder{padding:12px;text-align:center;color:var(--fg)}.gallery-controls{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px}.gallery-controls button{font:inherit;color:var(--fg);background:var(--chip);border:1px solid var(--sea);border-radius:6px;min-height:44px;min-width:44px;padding:6px 10px;cursor:pointer}.gallery-status{font-size:.85rem;color:var(--mut)}article{min-width:0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -189,6 +191,35 @@ function chips(){
     box.appendChild(b);
   });
 }
+
+function gallery(d){
+  const photos=[];
+  for(let i=1;i<=3;i++){
+    const raw=d['photo '+i]; if(!raw)continue;
+    try{const u=new URL(raw,document.baseURI);if(u.protocol==='https:' || (u.origin===location.origin && u.protocol==='http:') || (location.protocol==='file:' && u.protocol==='file:'))photos.push({url:u.href,alt:d['alt text '+i]||''});}catch(e){}
+  }
+  const root=document.createElement('div');root.className='gallery';root.setAttribute('role','group');root.setAttribute('aria-label','Photos for '+d.name);
+  const frame=document.createElement('div');frame.className='gallery-frame';root.append(frame);
+  const fallback=document.createElement('span');fallback.className='gallery-placeholder';fallback.textContent='No photo available';frame.append(fallback);
+  if(!photos.length)return root;
+  let current=0, image;
+  const controls=document.createElement('div');controls.className='gallery-controls';
+  const status=document.createElement('span');status.className='gallery-status';status.setAttribute('aria-live','polite');status.setAttribute('aria-atomic','true');
+  function show(){
+    if(image)image.remove();const p=photos[current];const img=document.createElement('img');image=img;img.alt=p.alt||'Photo of '+d.name;img.loading='lazy';img.decoding='async';fallback.hidden=true;
+    const label='Photo '+(current+1)+' of '+photos.length;status.textContent=label+(p.alt?' — '+p.alt:'');
+    img.addEventListener('error',()=>{if(image!==img)return;img.hidden=true;fallback.hidden=false;fallback.textContent='Photo unavailable';status.textContent=label+' — unavailable';});frame.append(img);img.src=p.url;
+  }
+  function move(delta){current=(current+delta+photos.length)%photos.length;show();}
+  if(photos.length>1){
+    const prev=document.createElement('button'),next=document.createElement('button');
+    for(const [b,label,delta] of [[prev,'Previous',-1],[next,'Next',1]]){b.type='button';b.textContent=label;b.setAttribute('aria-label',label+' photo for '+d.name);b.addEventListener('click',()=>move(delta));}
+    controls.append(prev,status,next);root.append(controls);
+    controls.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}});
+  }else{root.append(status);}
+  show();return root;
+}
+
 function render(){
   const q=$("q").value.trim().toLowerCase();
   const list=data.filter(d=>(cat==="All"||d.category===cat)&&(!q||[d.name,d.category,d.area,d.notes].join(" ").toLowerCase().includes(q)));
@@ -199,6 +230,7 @@ function render(){
     const h=document.createElement("h2");h.textContent=d.name;a.appendChild(h);
     const m=document.createElement("div");m.className="meta";
     m.textContent=[d.category,d.area].filter(Boolean).join(", ");a.appendChild(m);
+    a.appendChild(gallery(d));
     if(d.notes){const p=document.createElement("p");p.textContent=d.notes;a.appendChild(p)}
     const act=document.createElement("div");act.className="act";
     const dg=digits(d.phone);
