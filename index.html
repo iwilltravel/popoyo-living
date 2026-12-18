@@ -127,6 +127,8 @@ footer a{color:var(--sea)}
 .site-nav{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.site-nav a{color:#163640;padding:8px 12px;border-radius:6px;font-weight:600}.site-nav a[aria-current=page]{background:#163640;color:white}
 
 .gallery{margin:12px 0;min-width:0}.gallery-frame{aspect-ratio:3/2;background:var(--chip);border-radius:6px;overflow:hidden;display:grid;place-items:center}.gallery-frame img{width:100%;height:100%;object-fit:contain;display:block}.gallery-frame [hidden]{display:none}.gallery-placeholder{padding:12px;text-align:center;color:var(--fg)}.gallery-controls{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px}.gallery-controls button{font:inherit;color:var(--fg);background:var(--chip);border:1px solid var(--sea);border-radius:6px;min-height:44px;min-width:44px;padding:6px 10px;cursor:pointer}.gallery-status{font-size:.85rem;color:var(--mut)}article{min-width:0;overflow-wrap:anywhere}
+
+.business-link{color:var(--fg);text-decoration:underline;text-underline-offset:3px}.preview-link{display:block;margin:12px 0;border-radius:6px}.preview-link img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px}.profile-link,.back-link{display:inline-block;color:var(--sea);font-weight:600;padding:10px 0}.profile{max-width:960px;margin:auto;padding:clamp(12px,3vw,28px)}.profile h2{font-size:clamp(1.5rem,4vw,2.2rem)}.profile .gallery-frame{aspect-ratio:auto;display:block;text-align:center}.profile .gallery-frame img{width:100%;height:auto;max-height:75vh;object-fit:contain}.profile .gallery-placeholder{display:block;padding:30px}.profile .gallery-placeholder[hidden]{display:none}.profile .gallery-frame img[hidden]{display:none}.profile .gallery-controls{margin:12px 0}.profile .act a{padding:10px 12px}.grid.profile-grid{display:block}
 </style>
 </head>
 <body>
@@ -192,12 +194,16 @@ function chips(){
   });
 }
 
-function gallery(d){
+function getPhotos(d){
   const photos=[];
   for(let i=1;i<=3;i++){
     const raw=d['photo '+i]; if(!raw)continue;
     try{const u=new URL(raw,document.baseURI);if(u.protocol==='https:' || (u.origin===location.origin && u.protocol==='http:') || (location.protocol==='file:' && u.protocol==='file:'))photos.push({url:u.href,alt:d['alt text '+i]||''});}catch(e){}
   }
+  return photos;
+}
+function gallery(d){
+  const photos=getPhotos(d);
   const root=document.createElement('div');root.className='gallery';root.setAttribute('role','group');root.setAttribute('aria-label','Photos for '+d.name);
   const frame=document.createElement('div');frame.className='gallery-frame';root.append(frame);
   const fallback=document.createElement('span');fallback.className='gallery-placeholder';fallback.textContent='No photo available';frame.append(fallback);
@@ -220,18 +226,7 @@ function gallery(d){
   show();return root;
 }
 
-function render(){
-  const q=$("q").value.trim().toLowerCase();
-  const list=data.filter(d=>(cat==="All"||d.category===cat)&&(!q||[d.name,d.category,d.area,d.notes].join(" ").toLowerCase().includes(q)));
-  $("count").textContent=list.length+(list.length===1?" listing":" listings");
-  const g=$("grid");g.textContent="";
-  list.forEach(d=>{
-    const a=document.createElement("article");
-    const h=document.createElement("h2");h.textContent=d.name;a.appendChild(h);
-    const m=document.createElement("div");m.className="meta";
-    m.textContent=[d.category,d.area].filter(Boolean).join(", ");a.appendChild(m);
-    a.appendChild(gallery(d));
-    if(d.notes){const p=document.createElement("p");p.textContent=d.notes;a.appendChild(p)}
+function contactLinks(d){
     const act=document.createElement("div");act.className="act";
     const dg=digits(d.phone);
     if(digits(d.whatsapp).length>=8 || (dg.length>=8 && /whatsapp/i.test(d.phone))){
@@ -241,7 +236,35 @@ function render(){
       const t=document.createElement("a");t.href="tel:+"+(dg.length===8?"505"+dg:dg);t.textContent="Call "+d.phone.replace(/\s*\(.*\)/,"");act.appendChild(t);
     }
     if(d.website){try{const u=new URL(/^https?:\/\//i.test(d.website)?d.website:"https://"+d.website);if(["http:","https:"].includes(u.protocol)){const w=document.createElement("a");w.href=u.href;w.target="_blank";w.rel="noopener noreferrer";w.textContent="Website ↗";w.setAttribute("aria-label","Website for "+d.name+" (opens in a new tab)");act.appendChild(w)}}catch(e){}}
-    if(act.children.length)a.appendChild(act);
+    return act;
+}
+function slug(d){return d.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'business';}
+function assignKeys(){const used=new Set();data.forEach(d=>{const base=slug(d);let key=base,n=2;while(used.has(key))key=base+'-'+n++;used.add(key);d.profileKey=key;});}
+function profileURL(d){const u=new URL(location.href);u.searchParams.set('business',d.profileKey);u.hash='';return u.href;}
+function directoryURL(){const u=new URL(location.href);u.searchParams.delete('business');u.hash='';return u.href;}
+function preview(d){const photos=getPhotos(d);if(!photos.length)return null;const link=document.createElement('a');link.className='preview-link';link.href=profileURL(d);link.setAttribute('aria-label','View photos and details for '+d.name);const img=document.createElement('img');img.alt=photos[0].alt||'Photo of '+d.name;img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>{link.textContent='Photo unavailable — view business';});link.append(img);img.src=photos[0].url;return link;}
+function renderProfile(key){
+  const g=$('grid');g.classList.add('profile-grid');g.textContent='';$('chips').hidden=true;$('chips').style.display='none';$('count').hidden=true;$('q').hidden=true;document.querySelector('label[for="q"]').hidden=true;
+  const back=document.createElement('a');back.href=directoryURL();back.className='back-link';back.textContent='← Back to business directory';g.append(back);
+  const d=data.find(x=>x.profileKey===key);if(!d){const p=document.createElement('p');p.textContent='Business not found or directory unavailable.';g.append(p);return;}
+  document.title=d.name+' | Popoyo Living';const a=document.createElement('article');a.className='profile';const h=document.createElement('h2');h.textContent=d.name;a.append(h);const m=document.createElement('p');m.className='meta';m.textContent=[d.category,d.area].filter(Boolean).join(', ');a.append(m);if(getPhotos(d).length)a.append(gallery(d));if(d.notes){const p=document.createElement('p');p.textContent=d.notes;a.append(p);}const act=contactLinks(d);if(act.children.length)a.append(act);g.append(a);
+}
+function render(){
+  const key=new URLSearchParams(location.search).get('business');if(key){renderProfile(key);return;}
+
+  const q=$("q").value.trim().toLowerCase();
+  const list=data.filter(d=>(cat==="All"||d.category===cat)&&(!q||[d.name,d.category,d.area,d.notes].join(" ").toLowerCase().includes(q)));
+  $("count").textContent=list.length+(list.length===1?" listing":" listings");
+  const g=$("grid");g.textContent="";
+  list.forEach(d=>{
+    const a=document.createElement("article");
+    const h=document.createElement("h2");const link=document.createElement("a");link.href=profileURL(d);link.className="business-link";link.textContent=d.name;h.append(link);a.appendChild(h);
+    const m=document.createElement("div");m.className="meta";
+    m.textContent=[d.category,d.area].filter(Boolean).join(", ");a.appendChild(m);
+    const photo=preview(d);if(photo)a.append(photo);
+    if(d.notes){const p=document.createElement("p");p.textContent=d.notes.length>180?d.notes.slice(0,180).trimEnd()+"…":d.notes;a.appendChild(p)}
+    const act=contactLinks(d);if(act.children.length)a.appendChild(act);
+    const more=document.createElement('a');more.className='profile-link';more.href=profileURL(d);more.textContent='View business';more.setAttribute('aria-label','View business: '+d.name);a.append(more);
     g.appendChild(a);
   });
 }
@@ -256,7 +279,7 @@ async function init(){
       data=[];$("err").hidden=false;$("err").textContent="The directory couldn’t load. Please refresh or try again later.";
     }
   }
-  chips();render();
+  assignKeys();chips();render();
 }
 $("q").addEventListener("input",render);
 init();
